@@ -178,7 +178,11 @@ fun ProvideSnyggTheme(
             snyggTheme.fontFamilies.mapValues { (_, fontFamily) ->
                 runCatching { resolver.preload(fontFamily) }.fold(
                     onSuccess = { fontFamily },
-                    onFailure = { FontFamily.Default },
+                    // preload() is only a best-effort cache warmup. Discarding
+                    // the @font family here (previously -> FontFamily.Default)
+                    // silently rendered the regular system font even though the
+                    // font file is valid. Keep the family; rendering resolves it.
+                    onFailure = { fontFamily },
                 )
             }
         }

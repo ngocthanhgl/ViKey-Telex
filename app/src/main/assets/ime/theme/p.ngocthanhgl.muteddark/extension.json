@@ -1,0 +1,42 @@
+{
+  "$": "ime.extension.theme",
+  "meta": {
+    "id": "p.ngocthanhgl.muteddark",
+    "version": "1.2.0",
+    "title": "Muted Dark",
+    "maintainers": [
+      "ngocthanhgl"
+    ],
+    "license": "NOASSERTION"
+  },
+  "themes": [
+    {
+      "id": "muted_dark",
+      "label": "Muted Dark (Dark)",
+      "authors": [
+        "ngocthanhgl"
+      ],
+      "isNight": true,
+      "materialYouFlags": {
+        "paletteStyle": "Fidelity",
+        "contrastLevel": "Default",
+        "specVersion": "SPEC_2021"
+      },
+      "stylesheet": "stylesheets/muted_dark.json"
+    },
+    {
+      "id": "muted_light",
+      "label": "Muted Dark (Light)",
+      "authors": [
+        "ngocthanhgl"
+      ],
+      "isNight": false,
+      "materialYouFlags": {
+        "paletteStyle": "Fidelity",
+        "contrastLevel": "Default",
+        "specVersion": "SPEC_2021"
+      },
+      "stylesheet": "stylesheets/muted_light.json"
+    }
+  ]
+}

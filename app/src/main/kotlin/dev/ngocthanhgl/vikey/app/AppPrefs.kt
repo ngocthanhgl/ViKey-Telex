@@ -53,7 +53,6 @@ import dev.ngocthanhgl.vikey.ime.text.key.KeyHintMode
 import dev.ngocthanhgl.vikey.ime.text.key.UtilityKeyAction
 import dev.ngocthanhgl.vikey.ime.text.keyboard.TextKeyData
 import dev.ngocthanhgl.vikey.ime.theme.ThemeMode
-import dev.ngocthanhgl.vikey.ime.theme.extCoreTheme
 import dev.ngocthanhgl.vikey.ime.window.ImeWindowConfig
 import dev.ngocthanhgl.vikey.lib.ext.ExtensionComponentName
 import dev.ngocthanhgl.vikey.lib.util.VersionName
@@ -733,12 +732,14 @@ val audioActivationMode = enum(
         )
         val dayThemeId = custom(
             key = "theme__day_theme_id",
-            default = extCoreTheme("floris_day"),
+            // Nothing (Light) bundled app theme for light/day mode
+            default = ExtensionComponentName("p.ngocthanhgl.nothing", "nothing_light"),
             serializer = ExtensionComponentName.Serializer,
         )
         val nightThemeId = custom(
             key = "theme__night_theme_id",
-            default = extCoreTheme("floris_night"),
+            // Nothing (Dark) bundled app theme for dark/night mode (AMOLED)
+            default = ExtensionComponentName("p.ngocthanhgl.nothing", "nothing_dark"),
             serializer = ExtensionComponentName.Serializer,
         )
         val accentColor = custom(

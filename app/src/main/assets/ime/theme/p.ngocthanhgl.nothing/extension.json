@@ -1,0 +1,42 @@
+{
+  "$": "ime.extension.theme",
+  "meta": {
+    "id": "p.ngocthanhgl.nothing",
+    "version": "1.2.0",
+    "title": "Nothing",
+    "maintainers": [
+      "ngocthanhgl"
+    ],
+    "license": "NOASSERTION"
+  },
+  "themes": [
+    {
+      "id": "nothing_dark",
+      "label": "Nothing (Dark)",
+      "authors": [
+        "ngocthanhgl"
+      ],
+      "isNight": true,
+      "materialYouFlags": {
+        "paletteStyle": "Fidelity",
+        "contrastLevel": "Default",
+        "specVersion": "SPEC_2021"
+      },
+      "stylesheet": "stylesheets/nothing_dark.json"
+    },
+    {
+      "id": "nothing_light",
+      "label": "Nothing (Light)",
+      "authors": [
+        "ngocthanhgl"
+      ],
+      "isNight": false,
+      "materialYouFlags": {
+        "paletteStyle": "Fidelity",
+        "contrastLevel": "Default",
+        "specVersion": "SPEC_2021"
+      },
+      "stylesheet": "stylesheets/nothing_light.json"
+    }
+  ]
+}
