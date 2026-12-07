@@ -20,11 +20,13 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.res.Configuration
+import android.hardware.display.DisplayManager
 import android.inputmethodservice.ExtractEditText
 import android.os.Build
 import android.os.Bundle
 import android.os.LocaleList
 import android.util.Size
+import android.view.Display
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
@@ -283,6 +285,7 @@ class FlorisImeService : LifecycleInputMethodService() {
         systemLocalesFlow.value = resources.configuration.locales
 
         WindowCompat.setDecorFitsSystemWindows(window.window!!, false)
+        applyHighRefreshRate()
         windowController.onConfigurationChanged(resources.configuration)
         windowController.activeWindowConfig.collectLatestIn(lifecycleScope) {
             keyboardManager.updateActiveEvaluators() // TODO: wacky solution, but works for now
@@ -312,6 +315,50 @@ class FlorisImeService : LifecycleInputMethodService() {
 
         @Suppress("DEPRECATION") // We do not retrieve the wallpaper but only listen to changes
         registerReceiver(wallpaperChangeReceiver, IntentFilter(Intent.ACTION_WALLPAPER_CHANGED))
+    }
+
+    /**
+     * Request the highest supported refresh rate for this window.
+     *
+     * `preferredRefreshRate` asks SurfaceFlinger for the fastest rate matching
+     * the current display resolution (falling back to the fastest supported
+     * mode); no match against the app below is needed. On Android 15+ enable
+     * touch-driven frame-rate boost. Scheduler/OEM/battery-saver policy may
+     * still pick a lower rate; this is a hint, not a guarantee.
+     */
+    private fun applyHighRefreshRate() {
+        try {
+            val imeWindow = window.window ?: return
+            val attrs = imeWindow.attributes
+
+            val displayManager = systemServiceOrNull(DisplayManager::class) ?: return
+            val display = displayManager.getDisplay(Display.DEFAULT_DISPLAY) ?: return
+            val current = display.mode
+
+            val supportedModes = display.supportedModes?.toList().orEmpty()
+            val currentResolutionModes = supportedModes.filter {
+                it.physicalWidth == current.physicalWidth && it.physicalHeight == current.physicalHeight
+            }
+            val candidates = currentResolutionModes.ifEmpty { supportedModes }
+
+            val maxRefresh = candidates.maxOfOrNull { it.refreshRate }
+                ?: current.refreshRate.takeIf { it > 0f }
+            if (maxRefresh != null && maxRefresh > 0f) {
+                attrs.preferredRefreshRate = maxRefresh
+            }
+
+            if (AndroidVersion.ATLEAST_API35_V) {
+                attrs.frameRateBoostOnTouchEnabled = true
+            }
+
+            imeWindow.attributes = attrs
+            flogInfo {
+                "High refresh rate requested: preferredRefreshRate=${attrs.preferredRefreshRate} " +
+                    "current=${current.refreshRate} supported=${supportedModes.map { it.refreshRate }}"
+            }
+        } catch (e: Exception) {
+            flogWarning { "Could not apply high refresh rate: ${e.message}" }
+        }
     }
 
     override fun onCreateInputView(): View? {

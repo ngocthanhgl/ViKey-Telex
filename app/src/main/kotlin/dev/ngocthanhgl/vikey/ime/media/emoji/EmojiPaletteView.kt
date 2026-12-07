@@ -94,9 +94,7 @@ import androidx.emoji2.widget.EmojiTextView
 import dev.ngocthanhgl.vikey.R
 import dev.ngocthanhgl.vikey.app.FlorisPreferenceStore
 import dev.ngocthanhgl.vikey.editorInstance
-import dev.ngocthanhgl.vikey.ime.input.LocalInputFeedbackController
 import dev.ngocthanhgl.vikey.ime.keyboard.FlorisImeSizing
-import dev.ngocthanhgl.vikey.ime.text.keyboard.TextKeyData
 import dev.ngocthanhgl.vikey.ime.theme.FlorisImeUi
 import dev.ngocthanhgl.vikey.keyboardManager
 import dev.patrickgold.jetpref.datastore.model.collectAsState
@@ -245,7 +243,6 @@ fun EmojiPaletteView(
         activeCategory: EmojiCategory,
         onCategoryChange: (EmojiCategory) -> Unit,
     ) {
-        val inputFeedbackController = LocalInputFeedbackController.current
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -269,7 +266,7 @@ fun EmojiPaletteView(
                         .clip(RoundedCornerShape(8.dp))
                         .background(bgColor)
                         .clickable {
-                            inputFeedbackController.keyPress(TextKeyData.UNSPECIFIED)
+                            // Emoji panel haptic disabled: no vibration on category / emoji touches or scrolling.
                             onCategoryChange(category)
                         },
                 ) {
@@ -428,7 +425,6 @@ private fun EmojiKey(
     onEmojiInput: (Emoji) -> Unit,
     onHistoryAction: () -> Unit,
 ) {
-    val inputFeedbackController = LocalInputFeedbackController.current
     val base = emojiSet.base(withSkinTone = preferredSkinTone)
     val variations = emojiSet.variations(withoutSkinTone = preferredSkinTone)
     var showVariantsBox by remember { mutableStateOf(false) }
@@ -447,7 +443,7 @@ private fun EmojiKey(
                 detectTapGestures(
                     onPress = {
                         isPressed = true
-                        inputFeedbackController.keyPress(TextKeyData.UNSPECIFIED)
+                        // Emoji panel haptic disabled: don't vibrate on tap + scroll.
                         tryAwaitRelease()
                         isPressed = false
                     },
@@ -455,7 +451,6 @@ private fun EmojiKey(
                         onEmojiInput(base)
                     },
                     onLongPress = {
-                        inputFeedbackController.keyLongPress(TextKeyData.UNSPECIFIED)
                         if (variations.isNotEmpty() || isPinned || isRecent) {
                             showVariantsBox = true
                         }
